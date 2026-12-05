@@ -1,10 +1,11 @@
 import axios from 'axios';
 
-// VITE_API_URL is set in production (e.g. https://shopnest-api.onrender.com/api).
-// In development it is empty and Vite proxies /api to the Express server.
+// Production: VITE_API_URL (set in Vercel), falling back to the Render backend.
+// Development: '/api', which Vite proxies to the local Express server.
+const PROD_API = 'https://capstone-backend-sem3.onrender.com/api';
 const api = axios.create({
-  baseURL: 'https://capstone-backend-sem3.onrender.com/api',
-  timeout: 20000,
+  baseURL: import.meta.env.VITE_API_URL || (import.meta.env.PROD ? PROD_API : '/api'),
+  timeout: 60000, // Render's free tier can take ~50s to wake up after being idle
 });
 
 const TOKEN_KEY = 'shopnest_token';

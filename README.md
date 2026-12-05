@@ -111,7 +111,7 @@ In development the Vite dev server proxies `/api` to `http://localhost:5000`, so
 | `MONGO_URI` | MongoDB connection string |
 | `JWT_SECRET` | Long random string used to sign tokens |
 | `JWT_EXPIRES_IN` | Token lifetime, e.g. `7d` |
-| `CLIENT_URL` | Frontend URL(s), comma-separated. Used for CORS and reset links |
+| `CLIENT_URL` | Frontend URL(s), comma-separated. Used for CORS and reset links. `*` matches one sub-domain part, e.g. `https://shopnest.vercel.app,https://shopnest-*.vercel.app` also allows Vercel preview URLs. The first URL is used in reset links |
 
 **client/.env** (production only)
 

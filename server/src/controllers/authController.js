@@ -75,7 +75,8 @@ export const forgotPassword = async (req, res) => {
   user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
   await user.save({ validateBeforeSave: false });
 
-  const resetUrl = `${process.env.CLIENT_URL || 'http://localhost:5173'}/reset-password/${rawToken}`;
+  const clientUrl = (process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim().replace(/\/+$/, '');
+  const resetUrl = `${clientUrl}/reset-password/${rawToken}`;
   const isProd = process.env.NODE_ENV === 'production';
   if (!isProd) console.log(`[demo] Password reset link for ${user.email}: ${resetUrl}`);
 

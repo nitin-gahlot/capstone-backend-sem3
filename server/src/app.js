@@ -13,17 +13,26 @@ import { notFound, errorHandler } from './middleware/error.js';
 
 const app = express();
 
+// CLIENT_URL: comma-separated frontend URLs. A "*" matches one sub-domain part, so
+// https://shopnest-*.vercel.app also allows Vercel's per-deployment preview URLs.
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .split(',')
-  .map((o) => o.trim().replace(/\/$/, ''));
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+const originPatterns = allowedOrigins.map(
+  (o) => new RegExp('^' + o.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[a-z0-9-]+') + '$', 'i')
+);
+const isAllowedOrigin = (origin) => originPatterns.some((rx) => rx.test(origin));
+console.log('CORS allowed origins:', allowedOrigins.join(', '));
 
 app.use(helmet());
 app.use(
   cors({
     origin(origin, cb) {
       // Allow tools like Postman (no Origin header) and the configured frontend(s).
-      if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
-      cb(new Error(`Origin ${origin} is not allowed by CORS`));
+      if (!origin || isAllowedOrigin(origin)) return cb(null, true);
+      console.warn(`CORS blocked request from ${origin}. Add it to CLIENT_URL to allow it.`);
+      cb(null, false); // no CORS headers -> the browser blocks it (instead of a 500 error)
     },
   })
 );
